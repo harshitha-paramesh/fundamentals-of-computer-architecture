@@ -1,0 +1,11 @@
+LAB 8: Draw the memory map
+
+
+1. This lab mapped out the memory architecture of the ESP32 by printing the physical pointer addresses of code, constants, globals, heap, and stack.
+2. Constant data (constTable at 0x3F408D01) and the string literal "hello" (0x3F4001B3) were placed in the flash-mapped DROM region to preserve internal SRAM.
+3. Dynamically allocated memory from malloc() lived on the heap at 0x3FFB8C60, while the localVariable resided on the stack at 0x3FFB210C.
+4. Static variables (staticLocal at 0x3FFBDB60) and initialized globals (globalInitialised at 0x3FFBDB64) were located adjacent to each other in the DRAM static data segment.
+5. Program code for normalFunction was located in flash instruction memory (IROM) at 0x400EE6D4.
+6. This directly connected to our lectures on von Neumann and Harvard architectures, linker scripts, and embedded memory hierarchy.
+7. One thing that surprised me was that fastFunction (marked with IRAM_ATTR) was mapped to internal SRAM at 0x40084248 rather than flash, allowing it to execute with zero flash-latency during interrupt routines.
+8. Sorting and grouping these nine addresses into DROM, DRAM, IRAM, and IROM gave me a clear, practical visualization of the ESP32's 32-bit address space.

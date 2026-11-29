@@ -1,0 +1,10 @@
+LAB 4: Which end comes first?
+
+1. In this lab, I investigated memory endianness to determine how the ESP32 arranges multi-byte data types across consecutive physical addresses.
+2. When dumping the 32-bit integer 0x12345678, the least significant byte (0x78) was placed at the lowest address (0x3FFB2100), and the most significant byte (0x12) was placed at the highest address (0x3FFB2103).
+3. Testing with 0xCAFEBABE confirmed the exact same Little-Endian layout: byte 0xBE was at the lowest address, followed by 0xBA, 0xFE, and 0xCA.
+4. The IEEE 754 float 1.0 (0x3F800000) also followed little-endian byte ordering, appearing in memory as 0x00, 0x00, 0x80, and 0x3F.
+5. In contrast, the ASCII string "ABCD" remained in forward sequence (0x41, 0x42, 0x43, 0x44) because character arrays are indexed sequentially rather than as one multi-byte word.
+6. This connects to lecture topics on computer architecture byte ordering, memory alignment, and network communications.
+7. One thing that surprised me was learning that if the ESP32 transmits raw bytes over a network to a Big-Endian system, the receiver interprets 0x12345678 as 0x78563412 unless byte-swapping is performed.
+8. Overall, this experiment gave me a practical understanding of why network protocols universally enforce Big-Endian "Network Byte Order".

@@ -1,0 +1,10 @@
+LAB 9: Watch the stack grow
+
+1. In this experiment, I observed stack frame allocation and measured the physical growth and memory consumption of the call stack through recursion.
+2. As recursion depth increased from depth 1 (0x3FFB20BC) to depth 2 (0x3FFB208C), the stack addresses decreased, confirming that the ESP32 stack grows downwards toward lower memory.
+3. Each call to recurseSmall consumed 48 bytes per frame to store local variables, function arguments, register saves, and the return address.
+4. In contrast, recurseBig consumed 144 bytes per call due to the additional 100-byte local character array allocated on each frame.
+5. As we increased recursion depth, the recorded minimum free stack steadily decreased from 6,224 bytes at S 10 down to 176 bytes at B 46.
+6. While B 46 completed and returned safely, increasing recursion beyond this threshold triggered the FreeRTOS stack canary protection and reset the processor.
+7. One thing that surprised me was how rapidly adding a simple 100-byte local array caused the available stack memory to deplete compared to the small recursion function.
+8. This lab vividly illustrated why unbounded recursion is hazardous in embedded systems and why deep function call chains must be avoided on microcontrollers.

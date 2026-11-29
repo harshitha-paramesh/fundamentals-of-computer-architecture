@@ -1,0 +1,37 @@
+Q1. Draw the memory map you found, from low to high addresses, marking code, constant data, globals, heap and stack.
+
+Based on the addresses obtained from the ESP32 Serial Monitor, the memory regions can be arranged as follows:
+
+Address range/group	       Memory region	  Contents
+0x3F4001B3 – 0x3F408D01	       DROM	          String literals and constant data
+0x3FFB210C	               Stack (DRAM)	  Local variables
+0x3FFB8C60	               Heap (DRAM)	  Dynamically allocated memory
+0x3FFBDB60 – 0x3FFC1D48	       DRAM	          Static and global variables
+0x40084248	               IRAM	          Functions marked with IRAM_ATTR
+0x400EE6D4	               IROM	          Normal program code
+
+The ESP32 uses different memory regions to store program instructions, constant data and variables. Flash-mapped regions store program code and constants, while internal SRAM is used for functions requiring internal RAM and for runtime data such as global variables, heap and stack.
+
+
+Q2. Why are normalFunction and fastFunction in different regions? Why would someone want a function in internal RAM?
+
+The normalFunction() is stored in Flash-mapped instruction memory (IROM), whereas fastFunction() is placed in internal instruction RAM (IRAM) because it is declared using the IRAM_ATTR attribute.
+
+Internal RAM provides faster and more predictable access than executing code directly from Flash. Functions may be placed in IRAM when they require time-critical execution or need to remain available while Flash is temporarily inaccessible, such as during certain Flash write or erase operations.
+
+
+Q3. Why does the compiler place const data and string literals in Flash instead of RAM on a microcontroller?
+
+The compiler places constant data and string literals in Flash because their values do not need to be modified during program execution.
+Flash is non-volatile memory, meaning it retains data even when the power is switched off. Storing constant data in Flash also saves the limited internal SRAM, leaving more memory available for variables, the heap and the stack.
+
+In our experiment, constTable and the "hello" string literal were located in the Flash-mapped DROM region.
+
+
+Q4. staticLocal is declared inside setup(), yet its address is next to the globals, not next to localVariable. Why?
+
+The staticLocal variable has static storage duration even though it is declared inside the setup() function.
+It is allocated in the static data region of internal RAM, similar to global variables, and retains its value throughout the program's execution.
+In contrast, localVariable is an ordinary local variable stored on the stack. It is created when the function executes and its lifetime is limited to that function call.
+
+Therefore, staticLocal is located near the global variables, while localVariable is located in the stack region.

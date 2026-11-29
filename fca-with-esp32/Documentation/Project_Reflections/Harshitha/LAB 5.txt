@@ -1,0 +1,10 @@
+LAB 5: Gates in software and on pins
+
+1. This experiment demonstrated how fundamental Boolean logic gates can be modeled as software functions and mapped directly onto physical microcontroller pins.
+2. I confirmed that bitwise C operators (&, |, ^, ~) act as parallel bit-level logic gates executing across data words.
+3. I verified the universality of NAND gates by synthesizing NOT, AND, OR, and a 4-NAND-gate XOR circuit, observing exactly 0 mismatches against standard operations.
+4. An exhaustive software verification of De Morgan's laws across all 65,536 possible 8-bit combinations resulted in 0 failures, formally proving the theorems for bytes.
+5. In the hardware section, the ESP32 read the BOOT button on GPIO 0 and controlled the on-board LED on GPIO 2 using different logic gates.
+6. When using XOR, the LED blinked at 1 Hz when released, but pressing the button inverted the phase so that the LED turned ON when clock was 0 and OFF when clock was 1.
+7. One thing that surprised me was how an XOR gate naturally functions as a programmable inverter: when the button input is 1, the gate outputs NOT(clock).
+8. This lab effectively bridged theoretical Boolean algebra and digital logic design with real physical embedded I/O.

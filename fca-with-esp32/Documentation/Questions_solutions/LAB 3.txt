@@ -1,0 +1,92 @@
+﻿LAB 3: QUESTIONS AND ANSWERS
+
+1. Decode -2.5 by hand from its sign, exponent and mantissa, and show that the result is -2.5. (Remember the exponent bias of 127 and the hidden leading 1.)
+
+From our ESP32 Serial Monitor:
+-2.5 : 0xC0200000  sign=1  exponent=10000000 (128)  mantissa=01000000000000000000000
+
+Step 1: Sign bit (bit 31)
+s = 1 => The number is negative: (-1)^1 = -1.
+
+Step 2: Stored Exponent (bits 30 to 23)
+Stored exponent = 10000000_2 = 128 (decimal).
+Using the IEEE 754 single-precision bias of 127:
+Actual exponent E = 128 - 127 = 1.
+Power of 2 = 2^E = 2^1 = 2.
+
+Step 3: Stored Mantissa (bits 22 to 0)
+Stored bits = 01000000000000000000000_2.
+Fractional value = 0*(1/2) + 1*(1/4) = 0.25.
+With the implicit hidden leading 1:
+Significand M = 1 + 0.25 = 1.25.
+
+Step 4: Final Value
+Value = (-1)^s * M * 2^E
+      = (-1)^1 * 1.25 * 2^1
+      = -1 * 1.25 * 2 = -2.5.
+This proves that the bit pattern 0xC0200000 correctly represents -2.5.
+
+Additional Step 2 Verification: Hand-decoding our chosen float 5.5 (0x40B00000):
+From Run 2 Serial Monitor:
+5.5  : 0x40B00000  sign=0  exponent=10000001 (129)  mantissa=01100000000000000000000
+- Sign: s = 0 => (+1)
+- Exponent: 10000001_2 = 129 => E = 129 - 127 = 2 => 2^2 = 4
+- Mantissa: 01100... => M = 1 + 0*(1/2) + 1*(1/4) + 1*(1/8) = 1 + 0.25 + 0.125 = 1.375
+- Value = (+1) * 1.375 * 4 = +5.5. Matches exactly!
+
+
+2. Why is the float total not exactly 100 000? Why is the double total much closer?
+
+From our ESP32 Serial Monitor:
+Float total  : 100958.34375000
+Double total : 100000.00000133
+Expected     : 100000.00000000
+
+Why float is not 100,000:
+In binary representation, the decimal fraction 0.1 cannot be represented finitely; it is an infinitely repeating binary fraction: 0.0001100110011..._2.
+A 32-bit float stores only 23 mantissa bits (24 bits of precision with the hidden 1). The value stored is an approximation (0.10000000149...). When this rounded value is accumulated 1,000,000 times, the small truncation errors compound, resulting in 100958.34375000 (an error of +958.34).
+
+Why double is much closer:
+A 64-bit double has 52 mantissa bits (53 bits of precision). This expanded precision reduces the per-operation rounding error by over 9 orders of magnitude. The cumulative error over one million additions is only +0.00000133, converging extremely close to 100,000.
+
+
+3. Why did adding 1 to 2^24 change nothing?
+
+From our ESP32 Serial Monitor:
+2^24     = 16777216.0
+2^24 + 1 = 16777216.0
+
+Explanation:
+A single-precision IEEE 754 float has a 24-bit significand (1 implicit bit + 23 stored bits).
+At 2^24 (16,777,216), all 24 bits of precision are exhausted representing the integer itself (2^24 = 1.0 * 2^24).
+The least significant bit of the significand at this magnitude represents 2^(24 - 23) = 2^1 = 2.
+Therefore, the gap between consecutive representable floating-point numbers at 16,777,216 is 2. The next representable float is 16,777,218.
+When 1 is added, the mathematical result 16,777,217 falls exactly midway between 16,777,216 and 16,777,218. Under IEEE 754 "round to nearest, ties to even" rounding mode, it rounds down to the nearest even significand, remaining exactly 16777216.0.
+
+
+4. Which type was slowest to add? What does that suggest about which types the ESP32 handles directly in hardware?
+
+From our ESP32 Serial Monitor:
+int32  : 11.0 cycles per addition
+float  : 11.0 cycles per addition
+double : 68.3 cycles per addition
+
+Which type was slowest:
+The double type was by far the slowest, taking 68.3 cycles (over 6.2 times longer than int32 and float).
+
+What this suggests about ESP32 hardware:
+1. The ESP32's Xtensa LX6 microprocessor includes a dedicated single-precision hardware Floating-Point Unit (FPU). Because float operations execute natively in hardware pipelines, single-precision float addition runs at the same speed as integer ALU addition (~11 cycles including loop overhead).
+2. The ESP32 does NOT have a 64-bit hardware double-precision FPU. All double operations must be emulated in software via runtime library routines (__adddf3), executing dozens of integer instructions to unpack, align exponents, add mantissas, normalize, and repack the 64-bit operand.
+
+
+5. Would you use a float to store money in a banking program? Why or why not?
+
+No, I would never use a float to store money in a banking application.
+
+Reasons:
+1. Limited precision and binary representation: Decimal currency values such as .10, .20, or .70 cannot be represented exactly in binary floating-point.
+2. Accumulation of rounding errors: As demonstrated in our experiment (where adding 0.1 one million times resulted in a discrepancy of .34), repeated interest calculations, taxes, or micro-transactions would accumulate discrepancies and cause balances to drift.
+3. Violation of accounting standards: Financial regulations require exact decimal precision and strictly defined rounding rules (e.g. GAAP, IFRS).
+
+Recommended Alternative:
+Store monetary values as 64-bit integers (e.g., int64_t) representing the smallest currency denomination (such as cents in USD or paise in INR), or use a dedicated fixed-point / decimal arithmetic data type. For instance, ₹10.50 should be stored as 1050 paise.

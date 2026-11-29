@@ -1,0 +1,50 @@
+﻿LAB 11: QUESTIONS AND ANSWERS
+
+1. Which counter survived the reset, and which survived the power cut? Explain why, using the words volatile and non-volatile.
+
+From our ESP32 Serial Monitor:
+- RAM counter reset to 1 after pressing the EN button and after unplugging the board.
+- Flash counter continued incrementing (12 -> 13 -> 14 -> 16 -> 18 -> 20) across all resets and power cycles.
+
+Explanation:
+- The RAM counter is stored in internal SRAM, which is VOLATILE memory. Volatile memory requires continuous electrical power to maintain its state. When the processor resets or power is disconnected, the charge in the SRAM cells dissipates, and its contents are lost.
+- The Flash counter is stored using the Preferences library in SPI Flash memory, which is NON-VOLATILE memory. Non-volatile memory stores data using floating-gate or charge-trap transistors that retain electrical state without external power, allowing values to survive power loss and processor resets indefinitely.
+
+
+2. Did the flash counter survive re-uploading the sketch? What does that tell you about where Preferences stores data compared with your program?
+
+Yes, the flash counter survived re-uploading the sketch (it advanced to 20 after re-flashing).
+
+What this tells us about storage:
+The ESP32 flash chip is partitioned into separate logical sections. The program binary (sketch firmware) is flashed into an 'app' partition (factory or ota_0), whereas the Preferences library stores key-value pairs in a dedicated Non-Volatile Storage (NVS) partition. When the Arduino IDE uploads a new sketch, it only flashes the application partition; it leaves the NVS partition intact unless the user explicitly executes a full chip erase.
+
+
+3. How many times slower was a flash write than a RAM write? (The RAM time may show as 0 µs: what does that tell you?)
+
+From our ESP32 Serial Monitor:
+- Run 1: RAM write = 1 us, Flash write = 683 us.
+- Re-upload run: RAM write = 0 us, Flash write = 683 us.
+
+How many times slower:
+Using Run 1 (1 us vs 683 us), the flash write is approximately 683 times slower than the RAM write.
+
+What "RAM write: 0 us" tells you:
+A reading of 0 us indicates that the RAM write took less than 1 microsecond (the resolution limit of esp_timer_get_time()). In reality, a 32-bit write to internal SRAM executes in a single CPU clock cycle (or ~4.2 nanoseconds at 240 MHz). Because 4.2 nanoseconds is far below 1 microsecond, the timer integer division truncates to 0 us.
+In contrast, flash writes require communicating over the SPI bus, sending flash command opcodes, erasing/programming floating gates, and updating NVS sector metadata, taking ~683 microseconds (which is physically ~160,000 times longer than raw SRAM access).
+
+
+4. Flash wears out after a limited number of writes. Why would it be a bad idea to save every sensor reading to flash, 50 000 times a second?
+
+Standard NOR flash memory cells have a limited write/erase endurance of typically 10,000 to 100,000 write cycles before the oxide layer degrades and sectors become permanently corrupted.
+If a device writes a sensor reading to flash 50,000 times per second:
+1. Sector exhaustion in seconds: Even with wear-leveling algorithms, the flash memory would exceed its 100,000-cycle lifetime in just 2 seconds of operation, permanently destroying the flash memory chip.
+2. Severe execution latency: Since a flash write takes ~683 us (0.683 ms), the ESP32 can physically perform at most ~1,460 flash writes per second. Attempting 50,000 writes/sec is mathematically impossible and would completely freeze the CPU.
+
+
+5. Give one example of data a real device should keep in flash, and one it should keep only in RAM.
+
+- Data to keep in Flash (Non-volatile):
+  Device configuration settings, Wi-Fi SSID and passwords, calibration constants, encryption keys, and device serial numbers. These values must persist across power outages and restarts.
+
+- Data to keep only in RAM (Volatile):
+  High-frequency ADC sensor readings, network packet buffers, loop iteration counters, current display frame buffers, and audio/video streaming buffers. These change continuously and are only needed during real-time processing.

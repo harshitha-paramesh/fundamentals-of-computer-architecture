@@ -1,0 +1,10 @@
+LAB 11: What survives a reset?
+
+1. This experiment compared the persistence and write latency of volatile internal SRAM against non-volatile SPI flash memory.
+2. I observed that the RAM counter variable reset to 1 after every button reset and power cycle because SRAM loses its state when power is interrupted.
+3. In contrast, the flash counter stored via the Preferences library maintained its state, successfully incrementing up to 20 even across board resets and firmware re-uploads.
+4. Timing measurements showed that writing to RAM took between 0 and 1 microseconds, whereas writing to flash memory took 682 to 683 microseconds.
+5. The RAM write duration often registered as 0 microseconds because writing to SRAM takes single-digit clock cycles (~4.2 ns at 240 MHz), falling well below the 1-microsecond timer resolution.
+6. This directly connected to lecture topics on storage technologies, flash endurance, and non-volatile storage partitioning.
+7. One thing that surprised me was that writing to flash was nearly 700 times slower than writing to RAM due to the physical overhead of SPI transactions and flash sector updates.
+8. This lab taught me why volatile RAM is used for high-frequency sensor loops, while flash should be reserved exclusively for persistent configurations like Wi-Fi credentials.

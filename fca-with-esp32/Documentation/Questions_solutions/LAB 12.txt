@@ -1,0 +1,34 @@
+Q1. What speed-up did you get with two cores? Why is it not exactly 2×?
+
+The measured speed-up was 1.99×, which is very close to the theoretical 2×. It is not exactly 2× because task creation, synchronization, scheduling and communication between cores introduce overhead.
+
+Q2. Use Amdahl's Law to predict the speed-up when 25% of the work is serial. Does your measurement agree?
+
+According to Amdahl's Law:
+\[
+S=\frac{1}{s+\frac{1-s}{n}}
+\]
+
+Here, \(s=0.25\) and \(n=2\).
+\[
+S=\frac{1}{0.25+\frac{0.75}{2}}
+=\frac{1}{0.625}=1.6
+\]
+
+The measured speed-up was 1.59×, which is very close to the theoretical value of 1.6×.
+
+Q3. Why do the one-core and two-core sums differ slightly in the last digits?
+
+The difference occurs because floating-point addition has limited precision. The one-core version adds values sequentially, whereas the two-core version calculates two partial sums and combines them. Different addition orders can produce slightly different rounding errors.
+
+Q4. Why is the unlocked counter less than 2,000,000? What did the lock cost in time?
+
+Without a lock, both cores access and update the same variable simultaneously. One core may read the counter while the other core also reads it. Both calculate an increment and write back the same updated value, causing one increment to be lost.
+
+With the lock, only one core can update the counter at a time, so the final result is exactly 2,000,000.
+
+Using Run 1, the lock increased execution time from 126,208 µs to 1,315,466 µs. This demonstrates the performance cost of synchronization.
+
+Q5. Which experiments would benefit from a GPU? Which would not?
+
+The square-root calculation would benefit from a GPU because many independent calculations can be performed in parallel. The 25% serial experiment would benefit less because part of the work must execute sequentially. The shared counter experiment would not benefit much because all threads need to update the same variable, requiring synchronization and creating contention.

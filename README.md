@@ -1,5 +1,6 @@
 # Fundamentals of Computer Architecture (FCA)
 
+[![Language: C](https://img.shields.io/badge/Language-C-A8B9CC.svg)]()
 [![Platform: ESP32](https://img.shields.io/badge/Platform-ESP32%20Dev%20Board-blue.svg)](https://www.espressif.com/)
 [![Environment: Arduino IDE](https://img.shields.io/badge/IDE-Arduino%20IDE-00979D.svg)](https://www.arduino.cc/en/software)
 [![Clock: 240 MHz](https://img.shields.io/badge/Clock%20Frequency-240%20MHz-orange.svg)]()
@@ -8,6 +9,7 @@
 > **Individual Academic Portfolio**  
 > **Course:** Fundamentals of Computer Architecture (FCA)  
 > **Author:** Harshitha Paramesh  
+> **Language:** C (Microcontroller Systems Programming)  
 > **Target Hardware:** ESP32 Dev Module (Xtensa Dual-Core 32-bit LX6 Microprocessor @ 240 MHz)  
 
 ---
@@ -16,19 +18,21 @@
 
 This repository contains the complete implementation, microarchitectural benchmarks, experimental evidence, and technical reports for the **Fundamentals of Computer Architecture (FCA)** coursework.
 
-The repository is organized into two primary projects:
+The repository is organized into three primary coursework modules & projects:
 
 ```mermaid
 graph TD
     FCA["Fundamentals of Computer Architecture (FCA)\nESP32 Dev Module @ 240 MHz"]
     FCA --> P1["1. Catch the Rocket\n(Embedded Real-Time Streaming Ground Station)"]
     FCA --> P2["2. The Speed of Numbers\n(Microarchitectural Benchmarking & Cycle Profiling)"]
+    FCA --> P3["3. FCA with ESP32\n(12 Microarchitectural Labs & Benchmarks)"]
 ```
 
 | Order | Project Name | Directory | Primary Focus | Key Performance Result |
 | :---: | :--- | :--- | :--- | :--- |
 | **1st** | 🚀 **Catch the Rocket** | [`catch-the-rocket/`](catch-the-rocket/) | Streaming Telemetry & Least-Squares Trajectory Estimation | Worst reading: **10,394 cycles** ($\le 12,000$ budget), State: **248 B** |
 | **2nd** | ⏱️ **The Speed of Numbers** | [`speed-of-numbers/`](speed-of-numbers/) | Cycle-Level Arithmetic, FPU Scaling & Real-Time Pipeline Latency | Float FPU (**7.01 cycles**) vs Double (**61.00 cycles**), Q16.16 Fixed Point |
+| **3rd** | 🔬 **FCA with ESP32** | [`fca-with-esp32/`](fca-with-esp32/) | 12 Microarchitectural Labs (ALU, FPU, Memory Map, Stack, Heap, NVS, Dual-Core) | Dual-Core **1.99× speedup**, Amdahl **1.59×**, SRAM vs Flash **700× latency** |
 
 ---
 
@@ -91,11 +95,45 @@ Because buffering all readings in RAM would exceed microcontroller SRAM capacity
 
 ---
 
+## 3. FCA with ESP32 (3rd Project)
+
+🔗 **Project Folder:** [`fca-with-esp32/`](fca-with-esp32/)  
+📄 **Comprehensive Final Report:** [`fca-with-esp32/Final_Submission/ECS352_Assignment_2_Report.pdf`](fca-with-esp32/Final_Submission/ECS352_Assignment_2_Report.pdf)
+
+### Executive Summary
+**FCA with ESP32** comprises 12 hands-on microarchitectural investigations implemented directly on the Xtensa LX6 dual-core processor, interrogating fundamental computer systems principles:
+
+- **Processor Specs & Cycle Counter (Lab 1):** Configured 240 MHz clock speed, 32-bit register widths, and cycle-level benchmarking via `ESP.getCycleCount()`.
+- **Integer Representation & Overflows (Lab 2):** Two's complement boundaries, wraparound arithmetic, and sign-extension (`sext`) overhead.
+- **Floating-Point Representation (Lab 3):** IEEE 754 single-precision format (1 sign bit, 8 exponent bits, 23 mantissa bits) and cumulative rounding error.
+- **Endianness & Memory Layout (Lab 4):** Byte-level verification of Little-Endian ordering in memory for integers, IEEE floats, and strings.
+- **Logic Gates & Universal NAND Equivalence (Lab 5):** Bitwise logic synthesis, NAND gate universal equivalence, and exhaustive truth table verification over 65,536 inputs.
+- **Adder Design & Propagation Delay (Lab 6):** Half adder, full adder, and 4-bit ripple-carry adder with carry propagation delay analysis.
+- **ALU Design & Instruction Cycles (Lab 7):** 8-bit Arithmetic Logic Unit with zero, carry, sign, and overflow flags; cycle benchmark showing hardware single-precision float (~7 cycles) vs integer operations.
+- **Address Space & Memory Map (Lab 8):** Physical partition of DROM, DRAM (Stack, Heap, Static/BSS), IRAM, and IROM mapped to the 32-bit address space.
+- **Stack Behavior & Activation Frames (Lab 9):** Call stack activation frame measurement (48 bytes/frame), downward growth, maximum recursion depth (~1,480 frames), and hardware stack canary crash protection.
+- **Heap Allocation & Fragmentation (Lab 10):** Dynamic memory allocator overhead (malloc chunk headers and alignment) and external memory fragmentation demonstration under alternating allocation patterns.
+- **Non-Volatile Storage (Lab 11):** Volatile SRAM vs Non-Volatile Flash NVS endurance, boot cycle persistence, and read/write latency trade-offs (~700× write latency differential).
+- **Dual-Core FreeRTOS & Parallelism Limits (Lab 12):** True asymmetric dual-core execution across Core 0 and Core 1, Amdahl's Law validation (1.59× speedup at 75% parallel fraction; 1.99× at near-100%), race conditions on unsynchronized memory, and FreeRTOS task synchronization.
+
+### Directory Navigator (`fca-with-esp32/`)
+- 📁 [**`Arduino_sketches/`**](fca-with-esp32/Arduino_sketches/): Self-contained Arduino IDE sketch folders for all 12 labs (`lab01` through `lab12`).
+- 📁 [**`Documentation/Observation_Tables/`**](fca-with-esp32/Documentation/Observation_Tables/): Complete observational data and measurements across all 12 labs.
+- 📁 [**`Documentation/Questions_solutions/`**](fca-with-esp32/Documentation/Questions_solutions/): Technical analytical solutions and theoretical derivations (LAB 1 to LAB 12).
+- 📁 [**`Documentation/Project_Reflections/`**](fca-with-esp32/Documentation/Project_Reflections/): Student engineering reflections and learning takeaways.
+- 📸 [**`Screenshots/`**](fca-with-esp32/Screenshots/): Complete physical serial monitor output captures for all 12 labs.
+- 📄 [**`Final_Submission/`**](fca-with-esp32/Final_Submission/): Formal 45-page technical report (`ECS352_Assignment_2_Report.pdf`).
+
+*Read the complete lab specifications in [`fca-with-esp32/README.md`](fca-with-esp32/README.md).*
+
+---
+
 ## Repository Structure
 
 ```text
 fundamentals-of-computer-architecture/
 ├── README.md                                          # Master repository portfolio index
+├── .gitattributes                                     # Language override mapping .ino and .h to C
 ├── .gitignore                                         # Build outputs, IDE metadata, and OS ignore patterns
 │
 ├── catch-the-rocket/                                  # 1st: Catch the Rocket Ground Station
@@ -108,35 +146,24 @@ fundamentals-of-computer-architecture/
 │   │   ├── level-4/Level4_Glitches_Runnable/          # Online glitch filtering
 │   │   └── level-5-final/CatchTheRocket_Level5_Final/ # Final cycle-budget optimized code
 │   ├── preview/                                       # Hardware evidence & verified results
-│   │   ├── Final_Level5_SerialMonitor.png             # Serial Monitor verification screenshot
-│   │   └── verified_results.md                        # Verified physical ESP32 measurements
 │   ├── trackers/                                      # Simulated telemetry generator headers
 │   ├── docs/                                          # Course reports and source integrity notes
 │   └── archive/                                       # Historical and adversarial test sources
 │
-└── speed-of-numbers/                                  # 2nd: Speed of Numbers Microbenchmarks
-    ├── README.md                                      # Project documentation & experimental findings
-    ├── Team_Numerix_report.docx                       # Consolidated master research report
-    ├── codes/                                         # Experiment-wise Arduino sketches
-    │   ├── exp_1/                                     # 32-bit addition & stopwatch calibration
-    │   ├── exp_2/                                     # Data type widths (int8, int16, int32, int64)
-    │   ├── exp_3/                                     # Float vs Double operations (FPU benchmarking)
-    │   ├── exp_4/                                     # Bit tricks vs arithmetic & assembly analysis
-    │   ├── exp_5/                                     # Q16.16 fixed-point arithmetic
-    │   ├── exp_6/                                     # Text formatting & UART serial overhead
-    │   └── final_challenge/                           # Real-time sensor processing pipelines
-    ├── preview/                                       # Serial Monitor benchmark captures from ESP32
-    │   ├── Experiment_01_Text Document.txt
-    │   ├── Experiment_02_Text Document.txt
-    │   ├── Experiment_04_Text Document.txt
-    │   ├── Experiment_05_Text Document.txt
-    │   ├── Experiment_06_Text Document.txt
-    │   ├── final_challenge_Text Document.txt
-    │   ├── final_challenge_corrected_Text Document.txt
-    │   └── exp_3_floating_point/
-    ├── reports/                                       # Academic research reports for each experiment
-    └── results/                                       # Consolidated benchmark tables
-        └── benchmarks_summary.md
+├── speed-of-numbers/                                  # 2nd: Speed of Numbers Microbenchmarks
+│   ├── README.md                                      # Project documentation & experimental findings
+│   ├── Team_Numerix_report.docx                       # Consolidated master research report
+│   ├── codes/                                         # Experiment-wise Arduino sketches (exp_1 to exp_6, final_challenge)
+│   ├── preview/                                       # Serial Monitor benchmark captures from ESP32
+│   ├── reports/                                       # Academic research reports for each experiment
+│   └── results/                                       # Consolidated benchmark tables
+│
+└── fca-with-esp32/                                    # 3rd: FCA with ESP32
+    ├── README.md                                      # Project documentation & lab directory
+    ├── Arduino_sketches/                              # 12 lab sketches (lab01 to lab12)
+    ├── Documentation/                                 # Observation tables, lab solutions & reflections
+    ├── Screenshots/                                   # Serial monitor output screenshots (lab01 to lab12)
+    └── Final_Submission/                              # Formal 45-page report (ECS352_Assignment_2_Report.pdf)
 ```
 
 ---
@@ -156,10 +183,11 @@ fundamentals-of-computer-architecture/
 
 ## How to Open and Run
 
-Each sketch in both projects is organized into its own self-contained sketch folder matching the `.ino` filename:
+Each sketch across all projects is organized into its own self-contained sketch folder matching the `.ino` filename:
 1. Open the `.ino` sketch inside the target project:
    - *Catch the Rocket:* Open `catch-the-rocket/level-5-final/CatchTheRocket_Level5_Final/CatchTheRocket_Level5_Final.ino`.
    - *Speed of Numbers:* Open any experiment, e.g., `speed-of-numbers/exp_3/Experiment_03_Addition/Experiment_03_Addition.ino`.
+   - *FCA with ESP32:* Open any lab sketch, e.g., `fca-with-esp32/Arduino_sketches/ECS352_Lab_Sketches/lab01/lab01.ino`.
 2. Select your ESP32 board and COM port in the Arduino IDE.
 3. Click **Upload** ($\rightarrow$).
 4. Open the **Serial Monitor** at **115200 baud** and press the **EN / RST** button on the ESP32.
@@ -171,5 +199,7 @@ Each sketch in both projects is organized into its own self-contained sketch fol
 This repository and all included projects represent an **individual academic implementation** designed, programmed, and benchmarked by:
 
 **Harshitha Paramesh**  
+Roll Number: `24UG00551`  
 Course: *Fundamentals of Computer Architecture (FCA)*  
+Programming Language: **C** (Bare-Metal & Embedded Systems)  
 Platform: ESP32 Dev Board | Arduino IDE

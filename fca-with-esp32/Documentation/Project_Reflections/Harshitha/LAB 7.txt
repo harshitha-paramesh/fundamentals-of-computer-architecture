@@ -1,0 +1,11 @@
+LAB 7: A tiny ALU and the cost of operations
+
+
+1. This experiment modeled an 8-bit Arithmetic Logic Unit (ALU) using a multiplexer switch structure to select between arithmetic, logical, and shift operations.
+2. For inputs a = 200 and b = 100, ADD produced 44 with Carry = 1 and Overflow = 0, while SUB produced 100 with Carry = 1 and Overflow = 1 because the signed difference (-156) exceeded the 8-bit signed range.
+3. When testing equality using (100, 100), the SUB and XOR operations set the Zero flag to 1, demonstrating how processors execute conditional branches like if (a == b).
+4. Our shift-and-add multiplication routine was validated across all 65,536 input pairs and completed with 0 errors.
+5. Measuring cycle costs after subtracting the 8.0-cycle empty loop overhead revealed: integer shift took 3.0 cycles, addition took 5.1 cycles, multiplication took 5.0 cycles, and integer division took 8.1 cycles.
+6. Floating-point division was by far the most computationally expensive operation, requiring 50.2 net cycles.
+7. Testing negative values showed that -17 / 8 truncated towards zero to give -2, whereas -17 >> 3 rounded towards negative infinity to yield -3.
+8. One thing that surprised me was discovering that bit-shifting negative numbers is not always interchangeable with division, which can introduce subtle bugs into embedded algorithms.

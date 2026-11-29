@@ -1,0 +1,66 @@
+﻿LAB 2: QUESTIONS AND ANSWERS
+
+1. Compare the bits of 5 and -5. State the rule for negating a number in 2's complement, and check it with your own pair of numbers.
+
+From our ESP32 Serial Monitor:
+5  :  0x00000005  00000000 00000000 00000000 00000101
+-5 :  0xFFFFFFFB  11111111 11111111 11111111 11111011
+
+Rule for 2's complement negation:
+1. Invert every bit (bitwise NOT: change all 0s to 1s, and all 1s to 0s).
+2. Add 1 to the inverted bit pattern.
+
+Step-by-step check for 5 to -5:
+Positive 5 : 00000000 00000000 00000000 00000101
+Invert bits: 11111111 11111111 11111111 11111010
+Add 1      : 11111111 11111111 11111111 11111011 = 0xFFFFFFFB (-5)
+
+Verification with our chosen pair (100 and -100):
+From our Run 2 ESP32 Serial Monitor:
+100  :  0x00000064  00000000 00000000 00000000 01100100
+-100 :  0xFFFFFF9C  11111111 11111111 11111111 10011100
+
+Step-by-step check for 100 to -100:
+Positive 100 : 00000000 00000000 00000000 01100100 (0x00000064)
+Invert bits  : 11111111 11111111 11111111 10011011 (0xFFFFFF9B)
+Add 1        : 11111111 11111111 11111111 10011100 (0xFFFFFF9C) = -100
+The calculated bit pattern perfectly matches our board's output!
+
+
+2. What happened to the bits when 1 was added to INT32_MAX? Why does the processor not warn you?
+
+From our ESP32 Serial Monitor:
+INT32_MAX     :  2147483647  0x7FFFFFFF  01111111 11111111 11111111 11111111
+INT32_MAX + 1 : -2147483648  0x80000000  10000000 00000000 00000000 00000000
+
+What happened to the bits:
+The 31 least significant bits were all 1. Adding 1 caused a ripple carry all the way from bit 0 to bit 31. Bit 31 (the sign bit) flipped from 0 to 1, while all lower 31 bits became 0. In 2's complement, a 1 in the most significant bit with zeros elsewhere represents the minimum possible signed value (-2^31 = -2,147,483,648).
+
+Why the processor does not warn you:
+1. The hardware ALU executes pure binary arithmetic without distinguishing signed from unsigned values; it simply adds the bits and discards any carry beyond 32 bits.
+2. In C, signed integer overflow is formally undefined behavior (UB), and standard compilers do not generate trap instructions or runtime checks for arithmetic operations to maintain maximum performance.
+3. While the processor's status register sets internal flags (such as the Overflow flag V), no hardware interrupt or exception is triggered unless explicitly instructed by software.
+
+
+3. int8_t -1 and uint8_t 255 have exactly the same 8 bits. Why do they become different 32-bit numbers? Use the term sign extension.
+
+Both int8_t -1 and uint8_t 255 have the exact same 8-bit pattern: 1111 1111 (0xFF).
+When widened to 32 bits, their data types dictate how the upper 24 bits are filled:
+
+1. Signed integer (int8_t -1 -> int32_t):
+   The compiler uses SIGN EXTENSION. Because the most significant bit (bit 7) is 1 (indicating a negative number), the CPU replicates this sign bit across all 24 higher bit positions.
+   Result: 11111111 11111111 11111111 11111111 (0xFFFFFFFF = -1).
+
+2. Unsigned integer (uint8_t 255 -> int32_t):
+   The compiler uses ZERO EXTENSION. Because the value is unsigned, it has no sign bit, so the CPU fills all 24 higher bit positions with zeros.
+   Result: 00000000 00000000 00000000 11111111 (0x000000FF = 255).
+
+Therefore, sign extension preserves the negative numerical value (-1), while zero extension preserves the unsigned magnitude (255).
+
+
+4. Give a real-world example where integer overflow could cause a bug.
+
+A famous real-world disaster caused by integer overflow was the Ariane 5 rocket explosion in 1996 (Flight 501).
+A 64-bit floating-point value representing horizontal velocity was converted into a 16-bit signed integer. The velocity was unexpectedly large, exceeding 32,767 (the maximum 16-bit signed integer). The conversion resulted in an unhandled arithmetic overflow exception, causing the flight computer to crash. The guidance system then misinterpreted diagnostic error data as flight control telemetry, causing nozzle swiveling, aerodynamic disintegration, and loss of the $370 million vehicle.
+
+In everyday embedded systems, an electricity meter storing total kilowatt-hours in a 16-bit integer would overflow after 65,535 kWh and wrap around to 0, resulting in catastrophic billing errors.

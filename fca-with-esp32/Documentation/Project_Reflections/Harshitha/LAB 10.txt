@@ -1,0 +1,10 @@
+LAB 10: Heap and fragmentation
+
+1. This lab explored dynamic memory allocation on the ESP32 heap, examining metadata overhead, memory pooling, and heap fragmentation.
+2. By comparing consecutive allocations, I observed that a 1-byte malloc(1) created a 20-byte address gap, revealing that 19 bytes were consumed for boundary tags and 4-byte memory alignment.
+3. The sketch filled the heap by successfully allocating 236 blocks of 1 KB, reducing the largest free block from 110,580 bytes down to just 1,012 bytes.
+4. After freeing every second block, the total free heap rose to 200,764 bytes, but the largest contiguous free block was only 2,036 bytes, causing a 24 KB allocation to fail.
+5. Once all remaining blocks were freed, the largest contiguous block was restored to 110,580 bytes, allowing the 24 KB allocation to immediately succeed.
+6. When spawning a new FreeRTOS task, the local variable inside the task was located at 0x3FFAF7EC, confirming that task stacks are dynamically carved out of the heap.
+7. One thing that surprised me was that even when over 200 KB of total heap was free, a 24 KB allocation failed completely because the memory had become heavily fragmented.
+8. This connected directly to lecture discussions on dynamic memory managers and demonstrated why embedded systems often rely on fixed-size memory pools.

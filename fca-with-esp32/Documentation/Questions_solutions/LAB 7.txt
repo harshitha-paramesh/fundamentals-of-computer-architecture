@@ -1,0 +1,56 @@
+Q1. For a = 200 and b = 100, explain every flag of ADD and SUB. Why does SUB set the overflow flag?
+
+Addition (200 + 100):
+Result = 44 because the 8-bit result wraps around after 255.
+ Z = 0 because the result is not zero.
+ C = 1 because the unsigned sum (300) exceeds 255.
+ S = 0 because the most significant bit of 44 is 0.
+ V = 0 because the signed sum (−56 + 100 = 44) is within the signed 8-bit range.
+
+Subtraction (200 − 100):
+Result = 100.
+ Z = 0 because the result is not zero.
+ C = 1 because no borrow occurred.
+ S = 0 because the most significant bit of 100 is 0.
+ V = 1 because 200 represents −56 as a signed 8-bit number, and −56 − 100 = −156, which is outside the signed 8-bit range of −128 to 127.
+SUB sets the Overflow flag because the signed result cannot be represented using 8 bits.
+
+
+Q2. Which input pair made the Zero flag 1, and for which operations? How could a processor use this flag to run if (a == b)?
+For the input pair (100, 100), the Zero flag becomes 1 for SUB and XOR because both operations produce zero.
+
+For the input pair (0, 0), the Zero flag becomes 1 for ADD, SUB, AND, OR, XOR and SHL.
+
+A processor can subtract one number from another and check the Zero flag. If the result is zero, both numbers are equal, allowing the processor to execute a conditional instruction such as if (a == b).
+
+
+Q3. Rank the operations from cheapest to most expensive. Which look like they finish in about one cycle?
+
+Based on the measured results after subtracting the empty-loop overhead, the approximate ranking is:
+
+1. Integer shift – 3.0 cycles.
+2. Integer multiplication – 5.0 cycles.
+3. Integer addition – 5.1 cycles.
+4. Floating-point addition – 5.1 cycles.
+5. Floating-point multiplication – 5.1 cycles.
+6. Integer division – 8.1 cycles.
+7. Integer modulo – 9.1 cycles.
+8. Floating-point division – 50.2 cycles.
+
+The integer shift operation is the cheapest among the tested operations. None of the measured averages is exactly one cycle, although shifting is the closest to a very low-cost operation.
+
+
+Q4. Is division slower than multiplication? Suggest why a divider is harder to build in hardware than a multiplier.
+Yes, division is slower than multiplication in our experiment. Integer multiplication took approximately 5.0 cycles, whereas integer division took approximately 8.1 cycles after subtracting loop overhead.
+
+Division is more complicated because it involves repeated comparisons, subtraction and quotient calculations. Multiplication can often be performed more efficiently using dedicated hardware multiplier circuits.
+
+
+Q5. For x = −17, x / 8 and x >> 3 give different answers. Explain both results. When is replacing / 8 with >> 3 safe?
+
+For x = −17:
+ x / 8 gives −2 because integer division truncates the fractional part towards zero.
+ x >> 3 gives −3 because an arithmetic right shift preserves the sign bit and rounds towards negative infinity on this ESP32 implementation.
+Therefore, the two operations produce different results for certain negative values.
+
+Replacing division by 8 with a right shift is safe for non-negative integers and negative integers that are exact multiples of 8.

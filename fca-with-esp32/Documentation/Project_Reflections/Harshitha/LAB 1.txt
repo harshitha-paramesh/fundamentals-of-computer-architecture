@@ -1,0 +1,8 @@
+1. In this experiment, I learned how to inspect the physical hardware specifications of our microcontroller directly through software.
+2. Our board identified itself as an ESP32-D0WD-V3 (revision 301) with two 32-bit CPU cores operating at a clock frequency of 240 MHz.
+3. I observed that the processor has 4,194,304 bytes (4 MB) of external flash memory and 331,796 bytes of initial free heap memory.
+4. Across three consecutive runs, the CPU cycle counter recorded 239,907,559, 239,907,487, and 239,907,415 cycles in one second, which closely aligns with the expected 240 million cycles at 240 MHz.
+5. This connects directly to lecture topics on processor organisation, clock cycles, and instruction timing.
+6. I also examined fundamental C data types and confirmed that int, long, and pointer each occupy 4 bytes, while double occupies 8 bytes.
+7. One thing that surprised me was that a pointer is 4 bytes (32 bits), meaning this processor can address up to 4 GiB of memory space, even though its physical internal SRAM is only a few hundred kilobytes.
+8. Overall, this lab taught me why understanding hardware constraints and memory boundaries is vital before writing any embedded software.

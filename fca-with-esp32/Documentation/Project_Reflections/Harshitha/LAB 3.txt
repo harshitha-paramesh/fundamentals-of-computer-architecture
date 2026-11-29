@@ -1,0 +1,10 @@
+LAB 3: Floats are not real numbers
+
+1. This experiment explored the internal bit structure of the IEEE 754 single-precision floating-point standard (1 sign bit, 8 exponent bits, and 23 mantissa bits).
+2. By hand-decoding -2.5 (0xC0200000), I verified that with a bias of 127, the stored exponent 128 yields an actual power of 2^1, giving -1.25 * 2 = -2.5.
+3. I also confirmed our custom float 5.5 (0x40B00000), where stored exponent 129 yields 2^2 and mantissa 0.375 gives 1.375 * 4 = 5.5.
+4. When accumulating 0.1 one million times, the float total produced 100958.34375000 due to recurring binary rounding errors, whereas double achieved 100000.00000133.
+5. Furthermore, adding 1.0 to 2^24 (16,777,216.0) left the value completely unchanged because the spacing between consecutive representable floats at this scale is 2.
+6. In our timing tests, int32 addition took 11.0 cycles and float addition took 11.0 cycles, whereas double addition required 68.3 cycles.
+7. One thing that surprised me was that single-precision float addition was just as fast as integer addition because the ESP32 has a dedicated hardware FPU, while 64-bit double operations must be emulated slowly in software.
+8. This connected directly to lectures on numerical representation and proved why floating-point numbers should never be used to store currency in financial systems.

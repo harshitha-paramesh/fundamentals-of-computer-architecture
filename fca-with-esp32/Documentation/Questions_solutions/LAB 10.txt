@@ -1,0 +1,22 @@
+1. A malloc(1) uses more than 1 byte. How much does it really use, and why?
+
+In our experiment, two consecutive malloc(1) allocations had an address gap of 20 bytes. This means the allocator used approximately 20 bytes of memory space for each 1-byte request. The additional 19 bytes are used for memory management overhead, bookkeeping and alignment. Therefore, the actual memory consumed is greater than the requested size.
+
+
+2. After freeing every second block, about half the heap is free, yet a 24 KB request fails. Explain why, using the largest free block. Why does it succeed after all blocks are freed?
+
+After freeing every second block, the total free heap increased to 200764 bytes, but the largest free block was only 2036 bytes. Since malloc(24 KB) requires a single contiguous memory block of 24576 bytes, the allocation failed.
+
+After freeing all the remaining blocks, the largest free block increased to 110580 bytes. Since this was larger than the requested 24576 bytes, the allocation succeeded. This demonstrates memory fragmentation.
+
+
+3. Suggest one way a program could avoid fragmentation.
+
+A program can reduce fragmentation by using fixed-size memory pools instead of repeatedly allocating and freeing memory blocks of different sizes. This helps maintain organized memory allocation and reduces the formation of small unused memory spaces.
+
+
+4. Compare the address of the local variable inside the new task with the heap addresses. Where does the task's stack live? On a desktop computer the stack and heap grow towards each other; why is the ESP32 different?
+
+In our experiment, the fresh heap block was located at 0x3FFBBC60, while the local variable inside the new task was located at 0x3FFAF7EC. This shows that the task's stack is located in the ESP32's RAM at a different address from the tested heap block.
+
+When a new task is created using xTaskCreate(), FreeRTOS allocates memory for its stack from the heap. Unlike the traditional desktop memory model, where stack and heap regions are commonly described as growing towards each other, the ESP32 uses a managed memory allocation system in which task stacks are allocated from available heap memory.

@@ -1,0 +1,55 @@
+﻿LAB 9: QUESTIONS AND ANSWERS
+
+1. Does the stack grow towards higher or lower addresses? Show the evidence.
+
+The stack grows towards LOWER memory addresses (downward growth).
+Evidence from our ESP32 Serial Monitor:
+- Command S 10:
+  depth 1: local at 0x3FFB20BC
+  depth 2: local at 0x3FFB208C
+  Difference: 0x3FFB20BC - 0x3FFB208C = 0x30 = 48 bytes lower.
+- Command B 10:
+  depth 1: local at 0x3FFB2058
+  depth 2: local at 0x3FFB1FC8
+  Difference: 0x3FFB2058 - 0x3FFB1FC8 = 0x90 = 144 bytes lower.
+With each successive recursive function call, new local variables and stack frames are placed at numerically smaller addresses.
+
+
+2. How many bytes does one call of recurseSmall use? Of recurseBig? Explain the difference. What else besides local variables is stored in each frame?
+
+Frame sizes measured:
+- recurseSmall() uses 48 bytes per call (0x3FFB20BC - 0x3FFB208C = 48 bytes).
+- recurseBig() uses 144 bytes per call (0x3FFB2058 - 0x3FFB1FC8 = 144 bytes).
+
+Explanation of difference:
+144 bytes - 48 bytes = 96 bytes. recurseBig() declares a local array olatile char buffer[100]; which adds 100 bytes (aligned to 96/104 bytes in Xtensa calling convention stack layout).
+
+What else is stored in each stack frame besides local variables:
+1. Return address (the program counter location to resume execution when the function returns).
+2. Saved CPU register state (registers that the callee function must preserve across calls).
+3. Function parameters/arguments (depth and maxDepth).
+4. Frame pointer / stack link pointer and alignment padding (Xtensa windowed ABI requires 16-byte alignment).
+
+
+3. "Min stack left" is the lowest amount of free stack seen so far. Why does it keep going down but never go back up between commands?
+
+The "min stack left" metric is reported by uxTaskGetStackHighWaterMark().
+FreeRTOS tracks the "high-water mark" of stack consumption by filling the task's stack with a known pattern (0xA5) during task creation.
+As functions push frames deeper, they overwrite the pattern. FreeRTOS scans from the end of the stack to find the remaining untouched bytes, recording the absolute lowest amount of free stack space that has ever remained since the task started.
+Even after a function returns and its stack memory is deallocated and reusable, the high-water mark does not reset or increase because it records the historical maximum stack depth reached by the task.
+
+
+4. Explain the crash using what you know about the stack. Why is deep recursion dangerous on a microcontroller?
+
+Experimental Observation:
+- At depth B 45, execution finished safely (320 bytes min stack left).
+- At depth B 46, execution completed and returned safely (176 bytes min stack left, result 1081).
+- At depth B 47+, the total stack demand exceeded the 8,192-byte stack allocated to loopTask. The stack pointer crossed the lower boundary and overwrote the task stack canary guard word.
+
+First line of the error message:
+***ERROR*** A stack overflow in task loopTask has been detected.
+
+Why deep recursion is dangerous on a microcontroller:
+1. Fixed, limited stack space: Unlike desktop OSs with gigabytes of virtual memory and automatic page-fault stack growth, microcontrollers allocate fixed stack sizes (e.g., 8 KB for FreeRTOS tasks).
+2. No memory protection unit (MPU) paging: If stack overflow occurs without stack protection, the stack silently overwrites adjacent heap blocks, static variables, or interrupt vectors.
+3. System instability and resets: Stack overflow corrupts memory, leading to hard panics, processor resets (Guru Meditation Error), watchdog timer timeouts, or silent data corruption in embedded control loops.

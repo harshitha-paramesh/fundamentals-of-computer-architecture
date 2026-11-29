@@ -1,0 +1,10 @@
+LAB 12: Two cores and the limits of parallelism
+
+1. In this final lab, I analyzed multi-core parallel processing, Amdahl's Law, and race conditions using the ESP32's dual Xtensa LX6 cores.
+2. For a fully parallel root-summation job, single-core execution took 388,970 microseconds, while two-core execution took 195,681 microseconds, yielding an impressive 1.99x speed-up.
+3. When 25% of the workload was restricted to execute sequentially on one core, the execution time was 244,035 microseconds, resulting in a 1.59x speed-up that matched Amdahl's theoretical prediction (1.60x).
+4. The one-core and two-core floating-point sums differed slightly in the least significant digits due to rounding error accumulation from adding terms in a different order.
+5. In the shared counter test without synchronization, the final count reached only 1,953,288 instead of 2,000,000, losing 46,712 increments due to unsynchronized read-modify-write race conditions.
+6. Protecting the shared variable with a critical section lock restored the exact count of 2,000,000, but increased execution time from 126,208 microseconds to 1,315,466 microseconds.
+7. One thing that surprised me was that introducing a mutex lock made the counter benchmark run over 10 times slower, proving that synchronization overhead can severely penalize parallel performance.
+8. Overall, this experiment tied together computer architecture lectures on symmetric multiprocessing, cache coherency, critical sections, and the practical limits of parallel scaling.
